@@ -362,3 +362,67 @@ changes no rule, no threshold and no bet. It writes the number the protocol alre
   with `q_close_pow` blank and the note copied.
 - **Board and publication:** the board shows mean CLV under both, per book and overall.
   `closes_power.csv` is published alongside the other logs.
+
+## 18. Amendment 10 — paper phase while live prices are unavailable (drafted 23 Nov, frozen 30 Nov 2026)
+
+**Why.** Since 20 Nov 2026 11:38Z oddspapi answers `403 RESTRICTED_ACCESS` on `/v4/historical-odds` for
+every game that has not finished ("only available for finished fixtures on the free plan"). The scanner
+stopped at 11:50Z and is disabled (`docs/freeze.log`, 12:58Z). No real bet can be found, so none is placed.
+A finished game's whole price path is still free, and every price point carries its `createdAt`. So the
+scanner can be replayed after the fact as of any earlier moment.
+
+Written after 120 real bets and their CLV had been seen. **No paper result had been computed or seen.**
+One timing run on 15 games printed counts only: 5 with a paper bet, 9 without, 1 without Pinnacle.
+No EV, odds or CLV was printed.
+
+**What does not change.** The rules (§2–§7, amendments 1–9), the 29 cells in `watch.json`, `live.rec_rows`
+and `live.pick` are unchanged. The real bets already placed are closed and settled as before.
+
+**Paper rule** (`paper.py`, nightly 02:30 Europe/Copenhagen, same fetch lock as `confirm.py`):
+
+1. *Universe:* every game with a Pinnacle id in a watched sport and competition, with kickoff ≥
+   2026-11-20 11:38Z, fetched once kickoff + 6 h has passed. A game that still gets the 403 is retried
+   the next night.
+2. *Moments:* the game is evaluated with `live.rec_rows` as of every 2-minute boundary on which any price
+   changed, and as of the window's opening. The window is the scanner's own: kickoff − 6 h to kickoff −
+   15 min. Only prices created before that moment are used. `bf.at` takes the last price at or before t,
+   and nothing after kickoff is kept.
+3. *Paper bet:* the **first** moment at which `live.pick` recommends a row with status `ok`. One per game,
+   at the feed price of that moment. `check_sides` and `check_period` rows need a human at the slip, so they
+   are never paper bets.
+4. *Close and CLV:* Pinnacle's last price strictly before kickoff, same market and outcome. CLV =
+   paper odds × q_close − 1, under multiplicative and under power de-vig (amendment 9).
+
+**Deviations from the live scanner, stated so they are not read as rule changes:**
+
+- *No game cap and no daily call plan.* Both were call-budget devices for live fetching. After the fact,
+  the calls are free and every game in the universe is replayed.
+- *No slip.* Paper odds are the feed's. Takeability (suspended markets, limits, slip moves) is not measured.
+  That was the live test's reason for real money, and the paper phase cannot replace it.
+- *Volleyball, american-football and baseball* are replayed every day, not only on their call-plan days.
+
+**Reporting.** Paper bets go to `data/live/paper_bets.csv`. Every replayed game, bet or not, goes to
+`data/live/paper_done.csv`. Both are append-only and published. The board shows the paper phase in its
+own section. **Paper and real bets are never pooled**: not in a mean, a test or a stop rule. §7's test is
+run on real bets only. Paper CLV is reported beside it, overall, per cell, per book and per sport, under
+both de-vigs.
+
+**Logistics.**
+- Fixture lists are bought once a sport's uncovered span reaches 7 days: one billable `/v4/fixtures` call
+  per sport per week, at most 8 per run.
+- `live.close_bets` now waits 6 h after kickoff instead of 5 min. Before that the game is not finished and
+  oddspapi refuses it.
+- Raw bodies are kept, trimmed as in amendment 4, under `data/live/paper/raw/`.
+- **The confirmation job (`confirm.py nightly`, addendum 11), added 30 Nov 2026 before the freeze.** It
+  failed every night from 20 to 29 Nov. A rolling game that oddspapi did not count as finished got the 403,
+  and the run stopped there. Now such a game is logged in `data/confirm/restricted.csv` and retried the
+  next night. A game refused 7 days or more after its kickoff never finished (postponed or abandoned). It
+  is left out of its cell instead of holding the cell's one final verdict open for ever. That is selection
+  on data availability, not on any price or outcome. 20 refusals in a row stop the run, because that
+  means the feed changed, not the games (rule 12). Nothing else in the confirmation rule changes. No
+  verdict or CLV from 20–30 Nov had been computed.
+- A paper run also stops at 20 refusals in a row.
+
+**End.** The paper phase ends with a new dated amendment. Two things can end it: real betting resumes
+(a paid plan or another source), or the owner stops the test. Resuming real betting needs its own
+amendment before the first bet.

@@ -85,3 +85,13 @@ df1365272418e439435cb3a455b205df893c6de97c64f5734e25098ab6a4771d  data/screen/sa
 2026-11-18T08:39:59Z amendment9 ec94dd78eb6fdebdd4bd91bd9c5985e571061735330898a05a1117b7e9eebdc0  server.py
 2026-11-18T08:39:59Z amendment9 f7ce07779e124461d49e8ffdd7eb8007c16aec0296540c505052a3da52cfac89  publish.py
 2026-11-18T08:39:59Z amendment9 da5009941d554264efacd2132c29c38b32ea64162819a72ce2c8f3a16f9552d9  web/index.html
+2026-11-20T12:58:07Z scanner stopped: oddspapi returns 403 RESTRICTED_ACCESS on /v4/historical-odds for upcoming/live fixtures on the free plan since 2026-11-20 11:38Z; oddspapi-scan and oddspapi-scan-daily.timer disabled; board, nightly and publish keep running
+2026-11-30T17:49:02Z amendment10 58915b2a15d20fa9d85231d1c61998983a29a27585cb96c70b3931fb57e78f65  docs/livetest_protocol.md
+2026-11-30T17:49:02Z amendment10 17ab470dab207bf8aebf422da6671e9b8f751f07602b2cb7e5533776070baaaa  paper.py
+2026-11-30T17:49:02Z amendment10 a6ff0c49f1173c5b04122cf0b789815f8b12abe8546ec7ac959e150c9633d470  confirm.py
+2026-11-30T17:49:02Z amendment10 13af5eb60310870075d19a96b740d0b10214ad7eee3a00b8d018ec495ab6c453  live.py
+2026-11-30T17:49:02Z amendment10 8088153228b03f7cfc12b13edb5626946e7d18b536860b22a137d0563ab79ee8  server.py
+2026-11-30T17:49:02Z amendment10 201ade658ea20dc4441b730bce4dce6cc4d82fcb0681cbe43b04736501774f9d  publish.py
+2026-11-30T17:49:02Z amendment10 1c387b380e9097b32811279d4c9c8e8a371db26fda9a8622fffca00d8378a6c5  web/index.html
+2026-11-30T17:49:02Z amendment10 6a62d8a04e74462b2ede3b6bb331b316c40a966715bf4d5511b313f31d65538a  deploy/systemd/oddspapi-paper.service
+2026-11-30T17:49:02Z amendment10 5cba3a2bc862a23df86eab6b0670a99268a823efd656aa1d13d4d78c7f67026e  deploy/systemd/oddspapi-paper.timer
