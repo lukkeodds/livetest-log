@@ -426,3 +426,30 @@ both de-vigs.
 **End.** The paper phase ends with a new dated amendment. Two things can end it: real betting resumes
 (a paid plan or another source), or the owner stops the test. Resuming real betting needs its own
 amendment before the first bet.
+
+## 19. Amendment 11 — the refusal guard asks about the feed, not the count (6 Dec 2026)
+
+Written after the paper phase's first results had been seen (11 161 games, 1 118 paper bets, on the board).
+Logistics only: it changes no rule, cell, threshold or bet.
+
+**What failed.** From 1 to 6 Dec both night jobs stopped every night at "20 refusals in a row". The refused
+games are ITF tennis fixtures that oddspapi never marks finished, so their history is refused for good: 128
+of the first 6 837 paper games, all of them ITF. Once everything else had been fetched, those games stood
+at the front of the queue, and 20 of them in a row tripped the guard. The guard counted refusals. A count
+cannot tell "these games never finished" from "the feed changed", and only the second should stop a run.
+That is rule 12's warning about a check aimed past the thing it exists to catch.
+
+**Change** (`feedcheck.py`, used by `paper.py` and `confirm.py`):
+
+1. After 20 refusals in a row, the job asks again for one game it already fetched successfully: the last
+   one this run, or the latest on disk. If that game is refused too, the feed changed and the run stops.
+   If it is served, the refusals are the games: the count resets and the run continues. Each check is one
+   free call.
+2. Games refused before go to the back of the queue, in both jobs.
+3. Paper: every refusal is logged in `data/live/paper_restricted.csv`. A game refused 7 days or more after
+   kickoff is written once to `paper_done.csv` as `never_finished` and not asked again. This is the same
+   rule `confirm.py` got in amendment 10.
+
+**Consequence, stated so it is not read later as a finding.** A small share of ITF tennis can never enter
+the paper phase. The selection is on oddspapi's settlement data, not on any price or result. It is reported
+as the `never_finished` count beside the paper results.
