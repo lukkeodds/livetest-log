@@ -99,3 +99,19 @@ df1365272418e439435cb3a455b205df893c6de97c64f5734e25098ab6a4771d  data/screen/sa
 2026-12-06T21:57:01Z amendment11 aa6d6072aef579521f4bb2261c3944523c5227b112220db79f6e428a0133e807  feedcheck.py
 2026-12-06T21:57:01Z amendment11 ade569179c2f5693ff36f204361776d5ddc032f165a243ef9f0f945c48e7b40c  paper.py
 2026-12-06T21:57:01Z amendment11 fc907be31ad38f7645839a7e1b0bca1e9868584d8c428e363c290ca624ed6777  confirm.py
+2026-12-07T14:59:38Z amendment12 b734cb3a52b611d9f4614aa814f6359c4ea1e00afdb043f3f36e3433c9d033ce  docs/livetest_protocol.md
+2026-12-07T14:59:38Z amendment12 6cade293449559f2beb973cfa654f5fcdfca411fd7f8f5d526db23612061d1dd  backfill.py
+2026-12-07T14:59:38Z amendment12 39c6142c9ccb7c4af8e83b157c2abc15f057c4f3325c4a4b3e9286c8716e5016  oddspapi.py
+2026-12-07T14:59:38Z amendment12 8871507d819293dac5cda21085dbdc593985cb4a66c64bb05d1374516714c118  live.py
+2026-12-07T14:59:38Z amendment12 8e1af14d92884d87c50177e04ba029f0d28dfc6521f77cd00aa1c6d27ceeefdf  board.py
+2026-12-07T14:59:38Z amendment12 f4f07f9d0beeef81efa816a09e69925483a5c16ceaa86c36742ff3c9bd35cb09  server.py
+2026-12-07T14:59:38Z amendment12 ef97823c9ac766dc0a0e18b42f740a97353f82b429fa05064eeb945e1c8c2325  kelly.py
+2026-12-07T14:59:38Z amendment12 bf2bee884b76113814a910447fff14f83979ca7201b257333dc2dfe0a61dee5f  paper.py
+2026-12-07T14:59:38Z amendment12 ea5a8416f1f886f1ca86881f6d23cef68093fc01b5cf356ec83604ab8592e249  confirm.py
+2026-12-07T14:59:38Z amendment12 2406b1943431a9a828690beb844b14b905a69610a0182de7ec8790a260b25ebe  feedcheck.py
+2026-12-07T14:59:38Z amendment12 bd1b4df88a3dbc402c1cc6415ac3c69735a20fb6cc5969b468d7e720df02c66f  web/index.html
+2026-12-07T14:59:38Z amendment12 cf47807e967725259cee076fc6c1f3736be24ce92476cd25110e237473afcc47  data/live/watch.json
+2026-12-07T14:59:38Z amendment12 5a73464edfbb29a508dc40c37deac73d9d91bd20e2a8a3b2abe68d871558504a  deploy/systemd/oddspapi-scan.service
+2026-12-07T14:59:38Z amendment12 5e8c0df2c58edaf0be7e9def79c58775a2b6decec61b876c6c29a252db5f923c  deploy/systemd/oddspapi-scan-daily.timer
+2026-12-07T14:59:38Z amendment12 082ecddaf77ef4c56c860eac76b0e15b0ee727f338da0ee0fa1f557f96860fcf  test_amend12.py
+2026-12-07T14:59:38Z amendment12 restart: paid oddspapi plan; scanner restarts at 2026-12-07T15:10:00Z (= KELLY_START = paper PHASE_END); 11 cells suspended; oddspapi-nightly.timer back on; oddspapi-paper.timer stays off after one backlog run; no catastrophic stop (owner, 7 Dec)

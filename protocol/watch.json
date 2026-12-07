@@ -6,14 +6,16 @@
    "competition": "USA | NFL",
    "book": "expekt.dk",
    "mtype": "spreads|result",
-   "source": "confirm verdict 2026-11-14: CONFIRMED"
+   "source": "confirm verdict 2026-11-14: CONFIRMED",
+   "suspended": "amendment 12"
   },
   {
    "sport": "baseball",
    "competition": "*",
    "book": "betinia.dk",
    "mtype": "totals|result",
-   "source": "confirm verdict 2026-11-14: CONFIRMED"
+   "source": "confirm verdict 2026-11-14: CONFIRMED",
+   "suspended": "amendment 12"
   },
   {
    "sport": "basketball",
@@ -41,7 +43,8 @@
    "competition": "*",
    "book": "betinia.dk",
    "mtype": "totals|fulltime",
-   "source": "confirm verdict 2026-11-14: CONFIRMED"
+   "source": "confirm verdict 2026-11-14: CONFIRMED",
+   "suspended": "amendment 12"
   },
   {
    "sport": "handball",
@@ -62,7 +65,8 @@
    "competition": "*",
    "book": "unibet.dk",
    "mtype": "totals|fulltime",
-   "source": "confirm verdict 2026-11-14: CONFIRMED"
+   "source": "confirm verdict 2026-11-14: CONFIRMED",
+   "suspended": "amendment 12"
   },
   {
    "sport": "ice-hockey",
@@ -111,14 +115,16 @@
    "competition": "*",
    "book": "betinia.dk",
    "mtype": "spreads|fulltime",
-   "source": "confirm verdict 2026-11-14: CONFIRMED"
+   "source": "confirm verdict 2026-11-14: CONFIRMED",
+   "suspended": "amendment 12"
   },
   {
    "sport": "soccer",
    "competition": "*",
    "book": "betinia.dk",
    "mtype": "totals|fulltime",
-   "source": "confirm verdict 2026-11-14: CONFIRMED"
+   "source": "confirm verdict 2026-11-14: CONFIRMED",
+   "suspended": "amendment 12"
   },
   {
    "sport": "tennis",
@@ -146,14 +152,16 @@
    "competition": "*",
    "book": "bet365",
    "mtype": "spreads|result",
-   "source": "confirm verdict 2026-11-14: CONFIRMED"
+   "source": "confirm verdict 2026-11-14: CONFIRMED",
+   "suspended": "amendment 12"
   },
   {
    "sport": "soccer",
    "competition": "*",
    "book": "betinia.dk",
    "mtype": "teamtotals-team2|fulltime",
-   "source": "confirm verdict 2026-11-17: CONFIRMED (amendment 5)"
+   "source": "confirm verdict 2026-11-17: CONFIRMED (amendment 5)",
+   "suspended": "amendment 12"
   },
   {
    "sport": "handball",
@@ -174,14 +182,16 @@
    "competition": "*",
    "book": "betinia.dk",
    "mtype": "totals|fulltime",
-   "source": "confirm verdict 2026-11-17: CONFIRMED (amendment 5)"
+   "source": "confirm verdict 2026-11-17: CONFIRMED (amendment 5)",
+   "suspended": "amendment 12"
   },
   {
    "sport": "ice-hockey",
    "competition": "*",
    "book": "unibet.dk",
    "mtype": "totals|fulltime",
-   "source": "confirm verdict 2026-11-17: CONFIRMED (amendment 5)"
+   "source": "confirm verdict 2026-11-17: CONFIRMED (amendment 5)",
+   "suspended": "amendment 12"
   },
   {
    "sport": "tennis",
@@ -202,7 +212,8 @@
    "competition": "*",
    "book": "nordicbet",
    "mtype": "totals|result",
-   "source": "confirm verdict 2026-11-17: CONFIRMED (amendment 5)"
+   "source": "confirm verdict 2026-11-17: CONFIRMED (amendment 5)",
+   "suspended": "amendment 12"
   }
  ],
  "show_all_sports": [

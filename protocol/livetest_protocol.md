@@ -453,3 +453,188 @@ That is rule 12's warning about a check aimed past the thing it exists to catch.
 **Consequence, stated so it is not read later as a finding.** A small share of ITF tennis can never enter
 the paper phase. The selection is on oddspapi's settlement data, not on any price or result. It is reported
 as the `never_finished` count beside the paper results.
+
+## 20. Amendment 13 — staking after the test ends (DRAFT, 6 Dec 2026; not in force)
+
+Written after the real bets' CLV and the paper phase's CLV had been seen, overall and per book. Per-cell CLV
+had not been looked at. **This amendment does not start Kelly early.** §3 ("No Kelly during the test") and
+§5.7 (the test ends at 300 real bets or 8 weeks, whichever comes first) stand. It takes effect only at that
+end, which is **9 Jan 2027** unless 300 real bets come first. It writes down now how the decision §5.7
+defers will be made, so that the decision is not shaped by the last weeks' results. Amendment 12, the
+restart on a paid feed, is written separately when the plan is bought. Paper bets count toward nothing here.
+
+**Who gets Kelly (the §5.7 decision, per cell).** At the end, a cell with ≥ 10 placed real bets and mean CLV
+> 0 under BOTH de-vigs moves to ¼ Kelly. A cell with < 10 placed bets stays at flat 100 DKK until it has 10,
+then gets the same test. A cell with mean CLV ≤ 0 under either de-vig stops (as §5.1).
+
+**Stake** for a recommendation in a Kelly cell, computed by the board at the moment of the bet:
+
+    edge  = slip_odds × q − 1 − 0.01        q = min(q_mult, q_pow), Pinnacle at bet time (amendment 2)
+    f     = 0.25 × edge / (slip_odds − 1)
+    stake = round(min(f, 0.03) × B / 5) × 5 DKK
+
+- The 0.01 haircut: in the paper phase, feed EV at bet time stood ~1 pp above CLV.
+- Cap **3 %** of B per bet.
+- **No bet** if the stake is below 10 DKK, or if edge ≤ 0 at the slip price. Either case is logged as a skip.
+- A book's maximum below the stake: bet the maximum and record it (as §3).
+
+**Bankroll B.** **20 000 DKK** at the start of the Kelly phase, the owner's decision of 6 Dec 2026, against
+5 000 in §3. Recomputed once a day at 00:00 Europe/Copenhagen as 20 000 + settled profit since the start.
+It is not recomputed from deposits or balances, so a transfer between books never moves a stake.
+
+**Open-exposure cap.** The sum of stakes on unsettled bets, plus the new stake, may not exceed **35 %** of B.
+A stake that would break it is cut to the room left. If less than 10 DKK is left, the bet is skipped and
+logged as `exposure_cap`.
+
+**Expectation, for later comparison and not a target.** From the 802 in-plan paper bets with a close, at
+B = 20 000:
+
+| | |
+|---|---|
+| mean stake | ~190 DKK |
+| expected return | ~8 DKK per bet (4.3 % of stake) |
+| SD | ~205 DKK per bet |
+| the 3 % cap | never binds; the 2 % cap would have bound on 5 % of bets |
+
+**Before it takes effect:** frozen with the rest of the protocol (`docs/freeze.log`, OTS) before the first
+Kelly stake. The board shows the computed stake on every recommendation in a Kelly cell, and the
+cap-and-skip logic gets an artificial positive in `test_checks.py`.
+
+## 21. Amendment 12 — real betting resumes on a paid feed (in force from 7 Dec 2026 15:10Z, the restart)
+
+Written after the real bets' CLV and the paper phase's CLV had been seen (amendments 10, 11 and 13). The
+only per-cell figures looked at were bet counts and which cells the plan covers. No per-cell CLV was
+looked at. The reason for changes 1–9 is the feed, and nothing in them depends on a result.
+
+**Change 10, Kelly from the restart, is different, and is stated as such.** The owner decided it after
+seeing that real-bet CLV was positive overall, and no one scales up on a negative result. It moves no
+threshold a conclusion rests on: §6's test is per bet and unweighted, so it is the same test at any stake.
+
+**What happened.** The owner bought an oddspapi plan on 7 Dec 2026 at 13:37Z:
+
+- plan `normal`, 5 000 requests a month, renewing 7 Jan 2027;
+- books `pinnacle+30`, `bet365`, `betano.dk`, `bwin.dk`;
+- sports 10 soccer, 11 basketball, 12 tennis, 15 ice-hockey, 22 handball.
+
+Measured the same day on the server (9 requests used in all):
+
+1. `/v4/historical-odds` serves upcoming games again for the plan's books, and never counts toward the
+   quota (the docs say so too, and `request_count` did not move). `/v4/fixtures` and
+   `/v4/odds-by-tournaments` count 1 each.
+2. The slug **`pinnacle` is now refused (403, "Restricted bookmaker(s)") even on finished games.** Only
+   `pinnacle+30` is served. Books outside the plan are refused the same way, for example nordicbet,
+   unibet.dk and 888sport.dk. Sports outside the plan are refused too, with "Restricted access to the
+   specified sport", and that includes finished games.
+3. **`pinnacle+30` is the same source but not an identical series.** On 8 finished games in four sports
+   the last price before kickoff matched the old `pinnacle` series on 936 of 1 016 outcomes. The
+   mismatches sit mostly in one tennis game and one basketball game. Timestamps run a median 30 s later,
+   and the new series carries about 10 times as many points.
+4. **The feed's `bet365` is bet365.dk.** The owner took screenshots of bet365.dk at 14:20–14:22Z:
+   - 25 games in tennis, ice-hockey and handball;
+   - 50 two-sided lines across totals, spreads and moneyline.
+
+   Matched by outcome name, the feed's last price at or before 14:21:30Z was identical on 49 of 50. The
+   50th was 2.009 in the feed against 2.01 on the site, which is display rounding. So no other country
+   variant of bet365 is needed.
+5. **Live odds are not fresher than history.** One `/v4/odds-by-tournaments` call (NHL, bet365) returned
+   the same 44 markets and 137 prices as `/v4/historical-odds`, with the same `changedAt`. The latest price
+   was identical on 136 of 137. Billable calls buy breadth per call, not freshness.
+
+**The night jobs were paused** at 13:44Z on 7 Dec (`oddspapi-nightly.timer` and `oddspapi-paper.timer`
+disabled). Under the code then running, both would have taken every Pinnacle 403 as "not finished".
+
+**Changes.**
+
+1. *Pinnacle slug.* Every fetch asks for `pinnacle+30`. The response is saved raw, exactly as received.
+   The key is read as Pinnacle in one place (`bf.pin_books`), so `live.rec_rows`, `live.pick`, the close
+   and the paper replay are unchanged. Raw files from before keep `pinnacle`, and the same function reads
+   both.
+2. *Book groups.* `[pinnacle+30, bet365, betano.dk]` and `[bwin.dk]`: two free calls per game, where there
+   were four.
+3. *Cells.* Of the 29 cells in `watch.json`, **18 are inside the plan and stay. 11 are SUSPENDED: not
+   in the feed plan**:
+   - american-football expekt.dk;
+   - baseball betinia.dk;
+   - handball betinia.dk and unibet.dk;
+   - soccer betinia.dk ×3;
+   - volleyball bet365;
+   - ice-hockey betinia.dk and unibet.dk;
+   - basketball nordicbet.
+
+   A suspended cell is not stopped by a stop rule. Its 17 real bets stay in every total and are reported
+   on their own line. A suspended cell returns only by a new amendment. `watch.json` gets
+   `suspended: "amendment 12"` on those 11 cells and loses none.
+4. *Call plan, the owner's decision of 7 Dec 2026.* All five plan sports run every day, Monday included.
+   The rest day and the weekday split were quota devices for the free plan, and the plan's quota no longer
+   needs them: 5 sports × 7 days ≈ 150 requests a month. Volleyball and american-football leave the board.
+   Tennis now runs on Saturday and Sunday too.
+
+   *Game caps, the owner's decision of 7 Dec 2026: **50 a sport per pass, soccer 240.***
+   - Basis: a replay of the scanner's passes over the real fixture lists, 21 Nov to 4 Dec, using the paper
+     phase's recommendations. It used when recommendations appeared and how long they lived. No odds,
+     CLV or outcome went in.
+   - A recommendation lives a median 12 min.
+   - Passes take a mean 12–14 min at any cap from 25/120 up, because the window rarely holds more games
+     than the cap. 50/240 catches about as many as no cap and still bounds a pass on a heavy day.
+   - *No paid fast lane.* betano's recommendations, the shortest-lived, are spread over about 260
+     tournaments, so one snapshot would cost about 100 requests. bet365's live a median 60 min and are
+     already caught.
+   - *Fixture lists are bought 4 times a day per sport*, at 00:01, 06:00, 12:00 and 18:00
+     Europe/Copenhagen, so games listed late (ITF tennis in particular) enter the board.
+5. *Refusals.* A 403 whose message names a bookmaker or a sport is a configuration error, and the same
+   request cannot succeed next time. It stops the run at once and sends an alert (rule 12). It is never
+   logged as "not finished". The amendment 11 guard stays for the "not finished" kind.
+6. *Close and CLV.* A close computed from now on uses `pinnacle+30`, and `closes.csv`'s `note` says
+   `pinnacle+30`. Closes already written are not recomputed (append-only). §6's test runs pooled across
+   both sources, since both are Pinnacle's last price before kickoff. A robustness line reports CLV per
+   close source.
+7. *Paper phase ends* when the scanner starts (the timestamp goes in `docs/freeze.log`). The paper
+   backlog, with kickoff from 5 Dec 05:00Z to the restart, is replayed once with `pinnacle+30`:
+   - games in a sport inside the plan are replayed for the plan's books only;
+   - every other game is written to `paper_done.csv` as `out_of_plan`, with no fetch.
+
+   Paper bets from this replay carry `close_note` = `pinnacle+30`. Paper bets that already exist stay as
+   they are: 206 have no close, and 36 of those can never get one because their book is outside the plan.
+   After the backlog, `oddspapi-paper.timer` stays off.
+8. *Confirmation job.* Rolling cells inside the plan go on with `pinnacle+30`. Rolling cells outside it
+   end as `out_of_plan`, with no verdict. That is not REJECTED. `oddspapi-nightly.timer` comes back on
+   at the restart.
+9. *Quota.* Fixture lists use 4 requests per sport per day, about 600 a month, against 5 000. A run's hard
+   cap is 4 × the number of sports a day. No other billable call is made.
+10. *Staking: ¼ Kelly from the restart* (amendment 13 is folded in here and is in force from the restart;
+    §20 keeps its formula, bankroll and caps):
+    - stake = round(min(0.25 × (slip_odds × q − 1 − 0.01) / (slip_odds − 1), 0.03) × B / 5) × 5 DKK,
+      where q = min(q_mult, q_pow) at bet time;
+    - B = 20 000 DKK plus settled profit since the restart, recomputed daily at 00:00 Europe/Copenhagen;
+    - open stakes may not exceed 35 % of B;
+    - no bet below 10 DKK, or when the edge at the slip price is ≤ 0.
+
+    The whole 20 000 is the bankroll. On 7 Dec 2026 the owner put 1 000 DKK into each of bet365, betano.dk and
+    bwin.dk and holds the rest ready to deposit as needed; B is the 20 000, not what sits at the books.
+    **Cell guard:** a cell whose first 10 real bets after the restart have mean CLV ≤ 0 under either de-vig
+    goes back to flat 100 DKK. §5.1's stop at 40 bets still applies. **§5.4's catastrophic stop is removed
+    from the restart, the owner's decision of 7 Dec 2026.** Kelly shrinks the stakes as B falls, and the
+    per-cell stops (§5.1–5.3) stay.
+
+**What does not change.** The EV floor of 3 % on the slip and the take-at rule. The stop rules (§5),
+except §5.4, which is removed (change 10). The analysis (§6): it stays per bet and unweighted, and it runs at 300
+real bets or 9 Jan 2027 as a checkpoint. It no longer starts Kelly. The 18 cells' definitions. Paper
+and real bets are still never pooled. Profit and ROI are reported in DKK and per 100 DKK staked.
+
+**Known consequences, stated so they are not read later as findings.**
+
+- Pinnacle at bet time is now up to about 30 s old. That moves EV at bet time a little, in either
+  direction.
+- Betting at three books instead of seven lowers the bets per day. The replay puts recommendations at
+  about 34–37 a day at feed level, with 2–5 min of reaction. Fewer will be takeable on the slip.
+- The change of close source starts at a date, not with any result.
+
+**Before the scanner starts:** the code changes are tested with an artificial positive each:
+- the slug read by `pin_books`;
+- a bookmaker 403 and a sport 403 that each stop the run;
+- a suspended cell that is never recommended;
+- the `out_of_plan` paper row;
+- the Kelly stake, the 3 % cap, the 35 % exposure cut and the 10 DKK skip;
+- the cell guard.
+
+Then frozen (`docs/freeze.log`, OTS) and published to livetest-log.
